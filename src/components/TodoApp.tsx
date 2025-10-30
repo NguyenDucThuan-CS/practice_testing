@@ -1,51 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Todo, TodoFilter } from '@/types/todo';
+import React from 'react';
 import { TodoInput } from './TodoInput';
 import { TodoList } from './TodoList';
 import { TodoFilter as Filter } from './TodoFilter';
+import { useTodoStore } from '@/store/todoStore';
 
 /**
- * TodoApp Component
- * 
- * Main component that demonstrates:
- * - Render testing (no crash, correct UI)
- * - State management
- * - Data flow via props
+ * TodoApp Component using zustand store
  */
 export const TodoApp: React.FC = () => {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [filter, setFilter] = useState<TodoFilter>('all');
-
-  const handleAddTodo = (text: string) => {
-    const newTodo: Todo = {
-      id: Date.now().toString(),
-      text,
-      completed: false,
-    };
-    setTodos([...todos, newTodo]);
-  };
-
-  const handleToggleTodo = (id: string) => {
-    setTodos(todos.map(todo => 
-      todo.id === id ? { ...todo, completed: !todo.completed } : todo
-    ));
-  };
-
-  const handleDeleteTodo = (id: string) => {
-    setTodos(todos.filter(todo => todo.id !== id));
-  };
-
-  const handleEditTodo = (id: string, newText: string) => {
-    setTodos(todos.map(todo => 
-      todo.id === id ? { ...todo, text: newText } : todo
-    ));
-  };
-
-  const handleFilterChange = (newFilter: TodoFilter) => {
-    setFilter(newFilter);
-  };
+  const { todos, filter, addTodo, toggleTodo, deleteTodo, editTodo, setFilter } = useTodoStore();
 
   return (
     <div 
@@ -64,14 +29,14 @@ export const TodoApp: React.FC = () => {
         </p>
       </header>
 
-      <TodoInput onAdd={handleAddTodo} />
-      <Filter currentFilter={filter} onFilterChange={handleFilterChange} />
+      <TodoInput onAdd={addTodo} />
+      <Filter currentFilter={filter} onFilterChange={setFilter} />
       <TodoList 
         todos={todos} 
         filter={filter}
-        onToggle={handleToggleTodo}
-        onDelete={handleDeleteTodo}
-        onEdit={handleEditTodo}
+        onToggle={toggleTodo}
+        onDelete={deleteTodo}
+        onEdit={editTodo}
       />
     </div>
   );

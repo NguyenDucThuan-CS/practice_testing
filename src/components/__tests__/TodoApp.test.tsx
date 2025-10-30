@@ -2,8 +2,14 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TodoApp } from '../TodoApp';
+import { useTodoStore } from '@/store/todoStore';
 
 describe('TodoApp Component - Testing Checklist Coverage', () => {
+  beforeEach(() => {
+    // Reset zustand store to ensure clean state per test
+    useTodoStore.getState().reset();
+  });
+
   describe('✅ Render Testing - No crash, correct UI', () => {
     it('renders without crashing', () => {
       render(<TodoApp />);
