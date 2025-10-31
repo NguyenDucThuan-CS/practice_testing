@@ -1,50 +1,55 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Todo, TodoFilter } from '@/types/todo';
+import React from 'react';
+import { TodoFilter } from '@/types/todo';
 import { TodoInput } from './TodoInput';
 import { TodoList } from './TodoList';
 import { TodoFilter as Filter } from './TodoFilter';
+import {
+  useTodosQuery,
+  useFilterQuery,
+  useAddTodoMutation,
+  useToggleTodoMutation,
+  useDeleteTodoMutation,
+  useEditTodoMutation,
+  useSetFilterMutation,
+} from '@/hooks/useTodos';
 
 /**
- * TodoApp Component
+ * TodoApp Component using React Query
  * 
  * Main component that demonstrates:
  * - Render testing (no crash, correct UI)
- * - State management
+ * - State management with React Query
  * - Data flow via props
  */
 export const TodoApp: React.FC = () => {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [filter, setFilter] = useState<TodoFilter>('all');
+  const { data: todos = [] } = useTodosQuery();
+  const { data: filter = 'all' } = useFilterQuery();
+  const addTodoMutation = useAddTodoMutation();
+  const toggleTodoMutation = useToggleTodoMutation();
+  const deleteTodoMutation = useDeleteTodoMutation();
+  const editTodoMutation = useEditTodoMutation();
+  const setFilterMutation = useSetFilterMutation();
 
   const handleAddTodo = (text: string) => {
-    const newTodo: Todo = {
-      id: Date.now().toString(),
-      text,
-      completed: false,
-    };
-    setTodos([...todos, newTodo]);
+    addTodoMutation.mutate(text);
   };
 
   const handleToggleTodo = (id: string) => {
-    setTodos(todos.map(todo => 
-      todo.id === id ? { ...todo, completed: !todo.completed } : todo
-    ));
+    toggleTodoMutation.mutate(id);
   };
 
   const handleDeleteTodo = (id: string) => {
-    setTodos(todos.filter(todo => todo.id !== id));
+    deleteTodoMutation.mutate(id);
   };
 
   const handleEditTodo = (id: string, newText: string) => {
-    setTodos(todos.map(todo => 
-      todo.id === id ? { ...todo, text: newText } : todo
-    ));
+    editTodoMutation.mutate({ id, text: newText });
   };
 
   const handleFilterChange = (newFilter: TodoFilter) => {
-    setFilter(newFilter);
+    setFilterMutation.mutate(newFilter);
   };
 
   return (
